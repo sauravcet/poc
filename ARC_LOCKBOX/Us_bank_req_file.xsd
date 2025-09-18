@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<xsd:schema xmlns="http://example.com/usbank"
+	xmlns:dfdl="http://www.ogf.org/dfdl/dfdl-1.0/"
+	xmlns:ibmSchExtn="http://www.ibm.com/schema/extensions"
+	xmlns:xsd="http://www.w3.org/2001/XMLSchema"
+	elementFormDefault="qualified"
+	targetNamespace="http://example.com/usbank">
+
+
+
+
+
+
+	<xsd:annotation>
+
+
+
+
+
+
+		<xsd:appinfo source="http://www.ogf.org/dfdl/">
+
+
+
+
+
+
+			<dfdl:format alignment="1" alignmentUnits="bytes"
+				choiceLengthKind="implicit" encoding="UTF-8" escapeSchemeRef=""
+				fillByte="%SP;" floating="no" ignoreCase="no" initiatedContent="no"
+				initiator="" leadingSkip="0" lengthKind="implicit"
+				lengthUnits="bytes" occursCountKind="implicit" representation="text"
+				separator="%LF;" separatorPosition="infix"
+				separatorSuppressionPolicy="anyEmpty" sequenceKind="ordered"
+				terminator="" textBidi="no" textPadKind="none"
+				textStringJustification="left" textTrimKind="none" trailingSkip="0"
+				truncateSpecifiedLengthString="yes" />
+
+
+
+
+
+
+		</xsd:appinfo>
+
+
+
+
+
+
+	</xsd:annotation>
+
+
+
+
+
+
+	<xsd:element ibmSchExtn:docRoot="true"
+		name="USbank_Req_File">
+
+		<xsd:complexType>
+
+			<xsd:sequence dfdl:separator="%LF;"
+				dfdl:separatorPosition="postfix"
+				dfdl:separatorSuppressionPolicy="trailingEmpty">
+
+
+				<!-- HEADER: Exactly 80 bytes -->
+
+				<xsd:element dfdl:length="80" dfdl:lengthKind="explicit"
+					dfdl:textStringPadCharacter="%SP;" dfdl:textTrimKind="padChar"
+					name="header" type="xsd:string" />
+
+				<!-- BODY: zero or more occurrences -->
+
+				<xsd:element maxOccurs="unbounded" name="body">
+
+					<xsd:complexType>
+
+						<xsd:sequence dfdl:initiatedContent="no"
+							dfdl:separator="">
+
+							<xsd:element dfdl:length="1"
+								dfdl:lengthKind="explicit" dfdl:textPadKind="none"
+								dfdl:textTrimKind="none" name="item_type" type="xsd:string" />
+
+							<xsd:element dfdl:length="4"
+								dfdl:lengthKind="explicit" name="batch_num" type="xsd:string" />
+
+							<xsd:element dfdl:length="4"
+								dfdl:lengthKind="explicit" name="batch_trans_num"
+								type="xsd:string" />
+
+							<xsd:element dfdl:length="4"
+								dfdl:lengthKind="explicit" name="batch_seq_num"
+								type="xsd:string" />
+
+							<xsd:element dfdl:length="67"
+								dfdl:lengthKind="delimited" dfdl:textStringPadCharacter="%SP;"
+								dfdl:textTrimKind="padChar" name="data" type="xsd:string" />
+
+						</xsd:sequence>
+
+					</xsd:complexType>
+
+				</xsd:element>
+
+			</xsd:sequence>
+
+		</xsd:complexType>
+
+	</xsd:element>
+
+</xsd:schema>

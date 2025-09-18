@@ -1,0 +1,92 @@
+DECLARE ns NAMESPACE 'http://example.com/usbank';
+
+CREATE COMPUTE MODULE MF_Compute
+  CREATE FUNCTION Main() RETURNS BOOLEAN
+  BEGIN
+    CREATE LASTCHILD OF OutputRoot DOMAIN 'XMLNSC';
+    CREATE FIELD OutputRoot.XMLNSC.lockbox_receipt;
+
+    DECLARE inRef REFERENCE TO InputRoot.DFDL.ns:USbank_Req_File;
+    DECLARE outRef REFERENCE TO OutputRoot.XMLNSC.lockbox_receipt;
+
+    SET outRef.header = TRIM(inRef.ns:header);
+
+    CREATE LASTCHILD OF outRef NAME 'batch_tran_list';
+    DECLARE batchListRef REFERENCE TO outRef.batch_tran_list;
+
+    DECLARE recIdx INTEGER 1;
+    DECLARE totalRecs INTEGER CARDINALITY(inRef.ns:body[]);
+
+    WHILE recIdx <= totalRecs DO
+      DECLARE currentRecord REFERENCE TO inRef.ns:body[recIdx];
+
+      IF currentRecord.ns:item_type = 'D' THEN
+        IF (recIdx + 1) <= totalRecs AND inRef.ns:body[recIdx + 1].ns:item_type = 'C' THEN
+          DECLARE nextRecord REFERENCE TO inRef.ns:body[recIdx + 1];
+
+          CREATE LASTCHILD OF batchListRef NAME 'batch_tran';
+          DECLARE batchRef REFERENCE TO batchListRef.batch_tran[CARDINALITY(batchListRef.batch_tran[])];
+
+          SET batchRef.batch_num = currentRecord.ns:batch_num;
+          SET batchRef.batch_trans_num = currentRecord.ns:batch_trans_num;
+
+          CREATE LASTCHILD OF batchRef NAME 'seq_data_list';
+          DECLARE seqListRef REFERENCE TO batchRef.seq_data_list;
+
+          CREATE LASTCHILD OF seqListRef NAME 'seq_data';
+          DECLARE dSeqRef REFERENCE TO seqListRef.seq_data[CARDINALITY(seqListRef.seq_data[])];
+          SET dSeqRef.batch_seq_num = currentRecord.ns:batch_seq_num;
+          SET dSeqRef.data = currentRecord.ns:item_type
+                            || currentRecord.ns:batch_num
+                            || currentRecord.ns:batch_trans_num
+                            || currentRecord.ns:batch_seq_num
+                            || TRIM(currentRecord.ns:data);
+
+          CREATE LASTCHILD OF seqListRef NAME 'seq_data';
+          DECLARE cSeqRef REFERENCE TO seqListRef.seq_data[CARDINALITY(seqListRef.seq_data[])];
+          SET cSeqRef.batch_seq_num = nextRecord.ns:batch_seq_num;
+          SET cSeqRef.data = nextRecord.ns:item_type
+                            || nextRecord.ns:batch_num
+                            || nextRecord.ns:batch_trans_num
+                            || nextRecord.ns:batch_seq_num
+                            || TRIM(nextRecord.ns:data);
+
+          SET recIdx = recIdx + 2;
+        ELSE
+          CALL LogWarning('Missing C record after D record at position: ' || CAST(recIdx AS CHARACTER));
+          SET recIdx = recIdx + 1;
+        END IF;
+
+      ELSEIF currentRecord.ns:item_type = 'T' THEN
+        SET outRef.trailer = currentRecord.ns:item_type
+                            || currentRecord.ns:batch_num
+                            || currentRecord.ns:batch_trans_num
+                            || currentRecord.ns:batch_seq_num
+                            || TRIM(currentRecord.ns:data);
+        SET recIdx = recIdx + 1;
+      ELSE
+        CALL LogWarning('Unexpected record type: ' || currentRecord.ns:item_type || ' at position: ' || CAST(recIdx AS CHARACTER));
+        SET recIdx = recIdx + 1;
+      END IF;
+
+    END WHILE;
+
+    RETURN TRUE;
+  END;
+
+  CREATE PROCEDURE LogWarning(IN msg CHARACTER)
+  BEGIN
+    DECLARE warnRef REFERENCE TO Environment.Variables.Warnings;
+    MOVE warnRef TO Environment.Variables.Warnings;
+
+    IF NOT LASTMOVE(warnRef) THEN
+      CREATE LASTCHILD OF Environment.Variables NAME 'Warnings';
+    END IF;
+
+    DECLARE warningIndex INTEGER CARDINALITY(Environment.Variables.Warnings.Warning[]) + 1;
+    CREATE LASTCHILD OF Environment.Variables.Warnings NAME 'Warning';
+    SET Environment.Variables.Warnings.Warning[warningIndex].Message = msg;
+    SET Environment.Variables.Warnings.Warning[warningIndex].Timestamp = CURRENT_TIMESTAMP;
+  END;
+
+END MODULE;

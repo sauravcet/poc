@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ecore:EPackage xmi:version="2.0" xmlns:xmi="http://www.omg.org/XMI" xmlns:ComIbmCompute.msgnode="ComIbmCompute.msgnode" xmlns:ComIbmFileInput.msgnode="ComIbmFileInput.msgnode" xmlns:ComIbmFileOutput.msgnode="ComIbmFileOutput.msgnode" xmlns:ecore="http://www.eclipse.org/emf/2002/Ecore" xmlns:eflow="http://www.ibm.com/wbi/2005/eflow" xmlns:utility="http://www.ibm.com/wbi/2005/eflow_utility" nsURI="LockboxParserFlow.msgflow" nsPrefix="LockboxParserFlow.msgflow">
+  <eClassifiers xmi:type="eflow:FCMComposite" name="LockboxParserFlow" nodeLayoutStyle="RECTANGLE">
+    <eSuperTypes href="http://www.ibm.com/wbi/2005/eflow#//FCMBlock"/>
+    <translation xmi:type="utility:TranslatableString" key="LockboxParserFlow" bundleName="LockboxParserFlow" pluginId="LockboxFileParserApp"/>
+    <colorGraphic16 xmi:type="utility:GIFFileGraphic" resourceName="platform:/plugin/LockboxFileParserApp/icons/full/obj16/LockboxParserFlow.gif"/>
+    <colorGraphic32 xmi:type="utility:GIFFileGraphic" resourceName="platform:/plugin/LockboxFileParserApp/icons/full/obj30/LockboxParserFlow.gif"/>
+    <composition>
+      <nodes xmi:type="ComIbmFileInput.msgnode:FCMComposite_1" xmi:id="FileInputNode" location="100,200" inputDirectory="D:\input" messageDomainProperty="DFDL" messageSetProperty="{ARC_LOCKBOX}" messageTypeProperty="{http://example.com/usbank}:USbank_Req_File" validateTiming="immediate" remoteTransferType="SFTP" fileFtpServer="filegateway-test.usbank.com" fileFtpUser="arcLockboxId" fileFtpDirectory="/Inbox" includeLocalSubdirectories="false" fileNamePattern="k100.labor.x330" actionOnSuccess="delete"
+          messageDomain="DFDL" messageModel="ARC_LOCKBOX" messageType="{http://example.com/usbank}:USbank_Req_File" fileFtpPort="22" fileFtpPassword="{encrypted}" parserOptions="Parse timing=Immediate">
+        <translation xmi:type="utility:ConstantString" string="File Input"/>
+      </nodes>
+      <nodes xmi:type="ComIbmCompute.msgnode:FCMComposite_1" xmi:id="ComputeNode" location="400,200" computeExpression="esql://routine/#MF_Compute.Main" computeMode="all">
+        <translation xmi:type="utility:ConstantString" string="Compute"/>
+      </nodes>
+      <nodes xmi:type="ComIbmFileOutput.msgnode:FCMComposite_1" xmi:id="FCMComposite_1_1" location="760,205" outputDirectory="D:\output" outputFilename="lockbox.xml" validateMaster="none">
+        <translation xmi:type="utility:ConstantString" string="File Output"/>
+      </nodes>
+      <connections xmi:type="eflow:FCMConnection" xmi:id="Conn_FileToCompute" targetNode="ComputeNode" sourceNode="FileInputNode" sourceTerminalName="OutTerminal.out" targetTerminalName="InTerminal.in"/>
+      <connections xmi:type="eflow:FCMConnection" xmi:id="FCMConnection_1" targetNode="FCMComposite_1_1" sourceNode="ComputeNode" sourceTerminalName="OutTerminal.out" targetTerminalName="InTerminal.in"/>
+    </composition>
+    <propertyOrganizer/>
+    <stickyBoard/>
+  </eClassifiers>
+</ecore:EPackage>

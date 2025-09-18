@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?><xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+  <xsd:element name="trailer" type="xsd:string"/>
+  <xsd:element name="seq_data">
+    <xsd:complexType>
+      <xsd:sequence>
+        <xsd:element ref="batch_seq_num"/>
+        <xsd:element ref="data"/>
+      </xsd:sequence>
+    </xsd:complexType>
+  </xsd:element>
+  <xsd:element name="batch_trans_num" type="xsd:string"/>
+  <xsd:element name="data" type="xsd:string"/>
+  <xsd:element name="batch_tran">
+    <xsd:complexType>
+      <xsd:sequence>
+        <xsd:element ref="batch_num"/>
+        <xsd:element ref="batch_trans_num"/>
+        <xsd:element ref="seq_data_list"/>
+      </xsd:sequence>
+    </xsd:complexType>
+  </xsd:element>
+  <xsd:element name="batch_seq_num" type="xsd:string"/>
+  <xsd:element name="batch_tran_list">
+    <xsd:complexType>
+      <xsd:sequence>
+        <xsd:element maxOccurs="unbounded" ref="batch_tran"/>
+      </xsd:sequence>
+    </xsd:complexType>
+  </xsd:element>
+  <xsd:element name="lockbox_receipt">
+    <xsd:complexType>
+      <xsd:sequence>
+        <xsd:element ref="header"/>
+        <xsd:element ref="batch_tran_list"/>
+        <xsd:element ref="trailer"/>
+      </xsd:sequence>
+    </xsd:complexType>
+  </xsd:element>
+  <xsd:element name="header" type="xsd:string"/>
+  <xsd:element name="seq_data_list">
+    <xsd:complexType>
+      <xsd:sequence>
+        <xsd:element maxOccurs="unbounded" ref="seq_data"/>
+      </xsd:sequence>
+    </xsd:complexType>
+  </xsd:element>
+  <xsd:element name="batch_num" type="xsd:string"/>
+</xsd:schema>
